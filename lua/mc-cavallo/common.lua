@@ -38,10 +38,21 @@ function M.clear_mc()
 end
 
 function M.setMCursor(row, col)
-  vim.api.nvim_mcursor(0, {
-    row, -- 1-based
-    col - 1, -- 0-based
-  })
+  if vim.api.nvim_mcursor then
+    -- 0.13.0-dev nightlies: an extmark alone does not become a live cursor.
+    vim.api.nvim_mcursor(0, {
+      row, -- 1-based
+      col - 1, -- 0-based
+    })
+  else
+    -- 0.13 stable has no nvim_mcursor: a cursor is an extmark in the
+    -- "nvim.multicursor" namespace.
+    local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_set_extmark(0, mc_ns,
+      row - 1, -- 0-based
+      col - 1, -- 0-based
+      {})
+  end
 end
 
 function M.setCursor(row, col)
